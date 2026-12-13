@@ -406,7 +406,14 @@ When Pod P preempts one or more Pods on Node N, `nominatedNodeName` field of Pod
 P's status is set to the name of Node N. This field helps the scheduler track
 resources reserved for Pod P and also gives users information about preemptions
 in their clusters.
+-->
+### 用户暴露的信息 {#user-exposed-information}
 
+当 Pod P 抢占节点 N 上的一个或多个 Pod 时，
+Pod P 状态的 `nominatedNodeName` 字段被设置为节点 N 的名称。
+该字段帮助调度程序跟踪为 Pod P 保留的资源，并为用户提供有关其集群中抢占的信息。
+
+<!--
 Please note that Pod P is not necessarily scheduled to the "nominated Node".
 The scheduler always tries the "nominated Node" before iterating over any other nodes.
 After victim Pods are preempted, they get their graceful termination period. If
@@ -418,12 +425,6 @@ arrives, the scheduler may give Node N to the new higher priority Pod. In such a
 case, scheduler clears `nominatedNodeName` of Pod P. By doing this, scheduler
 makes Pod P eligible to preempt Pods on another Node.
 -->
-### 用户暴露的信息 {#user-exposed-information}
-
-当 Pod P 抢占节点 N 上的一个或多个 Pod 时，
-Pod P 状态的 `nominatedNodeName` 字段被设置为节点 N 的名称。
-该字段帮助调度程序跟踪为 Pod P 保留的资源，并为用户提供有关其集群中抢占的信息。
-
 请注意，Pod P 不一定会调度到“被提名的节点（Nominated Node）”。
 调度程序总是在迭代任何其他节点之前尝试“指定节点”。
 在 Pod 因抢占而牺牲时，它们将获得体面终止期。
@@ -441,7 +442,7 @@ Pod P 状态的 `nominatedNodeName` 字段被设置为节点 N 的名称。
 #### Graceful termination of preemption victims
 
 When Pods are preempted, the victims get their
-[graceful termination period](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination).
+[graceful termination period](/docs/concepts/workloads/pods/pod-termination/).
 They have that much time to finish their work and exit. If they don't, they are
 killed. This graceful termination period creates a time gap between the point
 that the scheduler preempts Pods and the time when the pending Pod (P) can be
@@ -457,7 +458,7 @@ priority Pods to zero or a small number.
 #### 被抢占牺牲者的体面终止
 
 当 Pod 被抢占时，牺牲者会得到他们的
-[体面终止期](/zh-cn/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)。
+[体面终止期](/zh-cn/docs/concepts/workloads/pods/pod-termination/)。
 它们可以在体面终止期内完成工作并退出。如果它们不这样做就会被杀死。
 这个体面终止期在调度程序抢占 Pod 的时间点和待处理的 Pod (P)
 可以在节点 (N) 上调度的时间点之间划分出了一个时间跨度。
@@ -769,13 +770,6 @@ When pods are preempted, they receive their requested graceful termination
 period, which is by default 30 seconds. If the victim Pods do not terminate within
 this period, they are forcibly terminated. Once all the victims go away, the
 preemptor Pod can be scheduled.
-
-While the preemptor Pod is waiting for the victims to go away, a higher priority
-Pod may be created that fits on the same Node. In this case, the scheduler will
-schedule the higher priority Pod instead of the preemptor.
-
-This is expected behavior: the Pod with the higher priority should take the place
-of a Pod with a lower priority.
 -->
 ### 有 Pod 被抢占，但抢占者并没有被调度
 
@@ -783,6 +777,14 @@ of a Pod with a lower priority.
 如果受害 Pod 在此期限内没有终止，它们将被强制终止。
 一旦所有牺牲者都离开，就可以调度抢占者 Pod。
 
+<!--
+While the preemptor Pod is waiting for the victims to go away, a higher priority
+Pod may be created that fits on the same Node. In this case, the scheduler will
+schedule the higher priority Pod instead of the preemptor.
+
+This is expected behavior: the Pod with the higher priority should take the place
+of a Pod with a lower priority.
+-->
 在抢占者 Pod 等待牺牲者离开的同时，可能某个适合同一个节点的更高优先级的 Pod 被创建。
 在这种情况下，调度器将调度优先级更高的 Pod 而不是抢占者。
 
@@ -837,8 +839,8 @@ to schedule the preemptor Pod, or if the lowest priority Pods are protected by
 -->
 ## Pod 优先级和服务质量之间的相互作用 {#interactions-of-pod-priority-and-qos}
 
-Pod 优先级和 {{<glossary_tooltip text="QoS 类" term_id="qos-class" >}}
-是两个正交特征，交互很少，并且对基于 QoS 类设置 Pod 的优先级没有默认限制。
+Pod 优先级和 {{<glossary_tooltip text="QoS 类" term_id="qos-class" >}}是两个正交特征，
+交互很少，并且对基于 QoS 类设置 Pod 的优先级没有默认限制。
 调度器的抢占逻辑在选择抢占目标时不考虑 QoS。
 抢占会考虑 Pod 优先级并尝试选择一组优先级最低的目标。
 仅当移除优先级最低的 Pod 不足以让调度程序调度抢占式 Pod，
